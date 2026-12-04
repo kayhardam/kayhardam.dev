@@ -1324,3 +1324,80 @@ Nog niet gemeten: in de container draait geen Lighthouse. Te meten op de preview
 
 - `npm run verify` groen: 214 unittests, links (22 interne links in 3 pagina's), budget (22 controles).
 - e2e in de container, alleen project `android` (geen WebKit), met de Chrome van de container (WebGL via SwiftShader): alle 111 groen, waarvan 52 in `e2e/landing.spec.ts`. De volledige e2e in beide projecten: CI op de pull request.
+
+## Werkbank (4 december 2026)
+
+Branch `fase-13-werkbank`. De site toont de Werkbank: artboard "2 · Werkbank" van het ontwerp op het canvas "Homepage-hero kayhardam.dev", zoals het was (Kay, 4 december 2026: "Ik wil toch live met werkbank 2, originele versie"), zonder kaart 2 en zonder het spel bij hover van artboard 4. De kopbalk, "Werkplaats" met de rode stip en Kays statement, het werk met één kaart (Coachboard, met het veld van de eerste stap van "Kruising MO–LO"), en het adres op de donkere voet. Geen eiland, geen script, geen afbeelding: het veld is een SVG in de HTML. Gemeten in Chrome for Testing 158 (Playwright 1.64.1) in een Linux-container, tegen `wrangler dev` op de build van deze branch. Niet gemeten: WebKit (de container kan het niet downloaden) en de preview-URL van Cloudflare.
+
+### Het palet Inkt, met rood
+
+Inkt krijgt een achtste kleur, het rood van Coachboard (`--rood #c8102e`): de verdediging op het veld, de stip bij "Werkplaats", de laatste punt van het statement en de lijn onder het adres. De naam is een voorstel. Het veld heeft de kleuren van Coachboard van nu: `Court.svelte` is de kopie van 15 oktober, die alleen in zijn kleuren verschilt van Coachboards `Court.svelte` van nu; `src/components/board/court-inkt.css` geeft de kopie die kleuren, als tokens van Inkt.
+
+| Voorgrond | Achtergrond | Waar | Contrast |
+|---|---|---|--:|
+| donker inktblauw | wit | het statement, de kopbalk | 15,7:1 |
+| leisteengrijs | wit | "Werkplaats", de andere taal, de zin over Coachboard, het bijschrift | 6,2:1 |
+| donkergrijs | wit | de techniek | 8,1:1 |
+| wit | koningsblauw | de status "Live", een label op een aanvaller | 12,5:1 |
+| rood | wit | de laatste punt van het statement | 5,9:1 |
+| wit | rood | het label van de keeper | 5,9:1 |
+| koningsblauw | lichtgrijs | een aanvaller op het veld | 11,4:1 |
+| rood | lichtgrijs | een verdediger op het veld | 5,4:1 |
+| rood | doelgebied `#e1e3e8` | een verdediger in het doelgebied | 4,6:1 |
+| leisteengrijs | lichtgrijs | de lijnen van het veld | 5,6:1 |
+| wit | donker inktblauw | het adres, de witte rand van de focusring op de voet | 15,7:1 |
+| rood | donker inktblauw | de lijn onder het adres: versiering, het adres is de enige tekst op de voet | 2,7:1 |
+
+`src/styles/tokens.test.ts` rekent ze na; `src/styles/colours.test.ts` houdt de kleuren van het veld vast.
+
+### Geen overloop, tikvlakken, axe
+
+- **Breedtes:** 320, 340, 360, 375, 390, 393, 412, 430, 480, 560, 700, 859, 860, 1024, 1280 en 1440 px, NL en EN: nergens horizontaal scrollen, geen element buiten beeld, het statement op vier regels onder 860 px en op twee vanaf 860 px, het adres op één regel, de naam en de taalwissel op één rij.
+- **Tikvlakken:** 5 links (de naam, NL, EN, de link naar Coachboard, het adres), geen onder 44 px, op telefoonbreedte en op 1280 px.
+- **axe** (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`): 0 bevindingen, op telefoonbreedte en op 1280 px. Tab bereikt elke link in volgorde, met de ring.
+- **Tekstafstand (WCAG 1.4.12):** met regelhoogte 1,5, letters 0,12em en woorden 0,16em lopen de regels van het statement door in plaats van afgekapt te worden, en zijn het statement, de naam van het project en de status heel, op 320, 393, 560, 860, 1280 en 1440 px. Op 320 px breekt "handbaltrainer." dan midden in het woord: het is breder dan de pagina.
+- **Zonder de lettertypen** (320, 375 en 1280 px): geen horizontaal scrollen; het statement heeft evenveel regels als met Barlow.
+- **Minder beweging:** de stip pulseert niet.
+
+### Verschuiven bij het laden
+
+Met de lettertypen 500 ms later, op 320, 393, 412, 859, 860, 1280 en 1440 px, NL en EN: CLS 0 op elke breedte. Drie dingen maken dat zo:
+
+- **De regels van het statement liggen vast**: elke zin is één tekst, met een regeleinde tussen de helften dat onder 860 px de regel breekt en daarboven een spatie is. Zo staat er op geen regel iets na een tekst.
+- **Een systeemletter staat in voor Barlow 800 en Barlow Condensed 800** tot die er zijn (Arial Bold, Helvetica Bold, Liberation Sans Bold, Arimo Bold of Roboto Bold, met `local()`): geschaald tot hij niet breder is (90% en 65%), met hun stijg- en daalhoogte. Zonder die vervanger zakte het statement 4 tot 8 px en sprong "Live" op 393 px van onder "COACHBOARD" ernaast, waardoor de kaart 37 px opschoof (CLS 0,020).
+- **De rode punt is geschilderd**, een verloop op de tekst van de laatste zin, rood in de laatste 0,195em: een eigen element na de tekst schoof mee als Barlow binnenkwam (CLS 0,0003 tot 0,0019).
+
+Wat nog kan schuiven, is wat onder Kays zin in de kaart staat, als die in het terugvallettertype anders afbreekt; dat is op een telefoon onder de vouw.
+
+### Lighthouse mobiel
+
+Lighthouse 12.8.2, het standaardprofiel mobiel (412 × 823), tegen `wrangler dev`. Twee keer per methode. Accessibility, Best Practices en SEO: 100 in elke run.
+
+| Pagina | Methode | Performance | LCP | FCP | CLS | TBT |
+|---|---|--:|--:|--:|--:|--:|
+| `/` | gesimuleerd | 98, 98 | 2,1, 2,0 s | 1,7 s | 0 | 0 ms |
+| `/` | devtools | 100, 100 | 0,9, 1,0 s | 0,9, 1,0 s | 0 | 0 ms |
+| `/en/` | gesimuleerd | 99, 98 | 2,0 s | 1,7 s | 0 | 0 ms |
+| `/en/` | devtools | 100, 100 | 0,9, 1,0 s | 0,9, 1,0 s | 0 | 0 ms |
+
+- **Ter vergelijking, de tussenpagina in dezelfde container:** gesimuleerd 99, LCP 1,7 s, FCP 1,5 s. De Werkbank is in de simulatie 0,2 tot 0,3 s later: zeven lettertypen in plaats van vijf (Barlow 800 voor het statement, JetBrains Mono 400 voor de labels) en het veld in de HTML. Met echte vertraging (devtools) zijn beide onder de seconde, en is de LCP gelijk aan de FCP: het statement staat er meteen, in de vervanger of in Barlow.
+- **Verkeer:** 9 verzoeken, 167,0 KB: het document (6,4 KB), zeven lettertypen (159,4 KB) en `favicon.svg` (1,1 KB).
+
+### Groottes
+
+`npm run budget`:
+
+| Meting | Tussenpagina | Werkbank | Budget |
+|---|--:|--:|--:|
+| JS op de pagina (gzip) | 0 KB | 0 KB | 182,0 KB |
+| Alle JS in `_astro/` (gzip) | 9,8 KB | 9,8 KB (de renderer van Svelte, door geen pagina geladen) | 182,0 KB |
+| HTML `/` (gzip) | 3,7 KB | 5,7 KB (de CSS en het veld als SVG erin) | 15,2 KB |
+| Grootste lettertype | 22,8 KB (Barlow 600) | 23,0 KB (Barlow 800) | 26,2 KB |
+
+De budgetten zijn niet aangepast.
+
+### Tests
+
+- `npm run verify` groen: 225 unittests, links (22 interne links in 3 pagina's), budget (19 controles).
+- e2e in de container, alleen project `android` (geen WebKit), met de Chrome van de container: alle 127 groen, waarvan 68 in `e2e/werkbank.spec.ts`. De volledige e2e in beide projecten: CI op de pull request.
+- De weg terug naar de tussenpagina: `Holding.astro` weer in de twee paginabestanden; het palet blijft `"inkt"`.

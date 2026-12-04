@@ -1,0 +1,477 @@
+---
+// The Werkbank (Kay, 4 December 2026): artboard "2 · Werkbank" of the design on Claude's canvas
+// "Homepage-hero kayhardam.dev", as it was, the site as a workshop of Kay's projects. The header
+// with the name and the language switch; "Werkplaats" with a red dot, and Kay's statement; the
+// work on lichtgrijs with dots, for now one card, Coachboard, with its court; and the address,
+// large, on the dark foot. Card 2 of the artboard, the next project, comes when Kay has it.
+// In Inkt (tokens.css). No island: the page has no JavaScript at all. The court is Court.svelte,
+// rendered at build time, in Coachboard's colours of today (court-inkt.css).
+// Nothing above the work moves when a font comes (e2e/werkbank.spec.ts): the statement has fixed
+// lines, two from 860 px and four below, and until Barlow 800 has loaded a bold system font
+// scaled to its widths stands in for it; only a reader's own text spacing makes a line wrap.
+import { getRelativeLocaleUrl } from "astro:i18n";
+import statementFont from "@fontsource/barlow/files/barlow-latin-800-normal.woff2?url";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Languages from "./Languages.astro";
+import Court from "./board/Court.svelte";
+import "./board/court-inkt.css";
+import { boardFrom } from "../data/boards";
+import { coachboard, email, mailto } from "../data/links";
+import { tactics } from "../data/opening";
+import { defaultLocale, text, type Locale } from "../i18n";
+
+const locale = (Astro.currentLocale ?? defaultLocale) as Locale;
+const t = text(locale);
+const board = await boardFrom(tactics[locale]);
+const counter = t.board.counter.replace("{n}", "1").replace("{count}", String(board.frames.length));
+const [project] = t.work.items;
+if (!project) throw new Error("The work has no project");
+// The statement: each sentence one text, its halves joined by a newline, which breaks the line
+// below 860 px and is a space from 860 px (white-space). The last sentence's full stop is red, as
+// on the artboard, painted (.ends): an element of its own after the text would move when Barlow comes.
+const statement = t.holding.statement.map((halves, s, all) => ({ words: halves.join("\n"), last: s === all.length - 1 }));
+---
+
+<BaseLayout title={t.title} description={t.description} preload={statementFont}>
+  <div class="page">
+    <header class="top">
+      <div class="bar">
+        <a class="name" href={getRelativeLocaleUrl(locale)}>{t.name}</a>
+        <Languages />
+      </div>
+    </header>
+
+    <main>
+      {/* The name is the page's heading, for screen readers; on screen the header shows it. */}
+      <section class="intro">
+        <h1 class="visually-hidden">{t.name}</h1>
+        <p class="place"><span class="live" aria-hidden="true"></span>{t.werkbank.place}</p>
+        <p class="statement">
+          {
+            statement.map(({ words, last }, s) => (
+              <>
+                {s > 0 && " "}
+                <span class="sentence">{last ? <span class="ends">{words}</span> : words}</span>
+              </>
+            ))
+          }
+        </p>
+      </section>
+
+      <section class="work" aria-labelledby="work">
+        <div class="shelf">
+          <h2 id="work">{t.work.heading}</h2>
+          <div class="cards">
+            <article class="card">
+              <figure>
+                <div class="court court-inkt">
+                  <Court board={board} label={`${t.board.court}: ${board.title}`} viewBox="-8 -14 216 178" />
+                </div>
+                <figcaption>{board.title} · {counter}</figcaption>
+              </figure>
+              <div class="about">
+                <div class="title">
+                  <h3>{project.name}</h3>
+                  <span class="status">{project.status}</span>
+                </div>
+                <p class="product">{t.holding.product}</p>
+                <p class="tech">{project.tech}</p>
+                <a class="go" href={coachboard[locale]}>{t.holding.button}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    {/* The address in one piece, as on the holding page: nothing after it on its line. */}
+    <footer class="close">
+      <div class="shelf">
+        <a class="email" href={mailto}>{email}</a>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Until Barlow 800 and Barlow Condensed 800 have loaded: a bold system font, scaled so that it
+     is no wider than each (Arial Bold and its likes are about 8% wider than Barlow, and 53% wider
+     than Barlow Condensed), with their ascent and descent (1 and 0.2 em; the overrides are scaled
+     with the size too). So the statement keeps its lines and its baselines, and the project's name
+     keeps its status beside it, when the fonts come. A face the device doesn't have is skipped;
+     without any, the system's own. */
+  @font-face {
+    font-family: "Barlow stand-in";
+    font-weight: 800;
+    src:
+      local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"),
+      local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold"), local("Roboto Bold"), local("Roboto-Bold");
+    size-adjust: 90%;
+    ascent-override: 111.11%;
+    descent-override: 22.22%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: "Barlow Condensed stand-in";
+    font-weight: 800;
+    src:
+      local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"),
+      local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold"), local("Roboto Bold"), local("Roboto-Bold");
+    size-adjust: 65%;
+    ascent-override: 153.85%;
+    descent-override: 30.77%;
+    line-gap-override: 0%;
+  }
+
+  /* The page fills the window: the foot takes what is left. svh where a browser knows it. */
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  /* The header: the name left, the language switch right, not sticky. The margins of the
+     artboard: from 20 px to 64 px at the sides, and at most 1440 px wide with them. */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(12px, 2vw, 28px) clamp(20px, 4.5vw, 64px);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--koningsblauw);
+  }
+
+  /* The name: Barlow Condensed 800 in capitals, dark ink blue (15.7:1). Until the font loads it
+     may be wider: it is cut off, the page doesn't scroll. */
+  .name {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--tap);
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--donker-inktblauw);
+  }
+
+  /* The language switch (Languages.astro, 44 × 44 px each): JetBrains Mono in capitals, the
+     other language in slate grey (6.2:1), the current one dark ink blue, underlined in royal blue. */
+  .bar :global(.languages) {
+    flex: none;
+  }
+
+  .bar :global(.languages ul) {
+    gap: 4px;
+  }
+
+  .bar :global(.languages a) {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--leisteengrijs);
+  }
+
+  .bar :global(.languages a[aria-current="page"]) {
+    color: var(--donker-inktblauw);
+    text-decoration-color: var(--koningsblauw);
+  }
+
+  .bar :global(.languages a:hover) {
+    color: var(--koningsblauw);
+  }
+
+  /* "Werkplaats" and the statement. */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: clamp(24px, 4vw, 56px) clamp(20px, 4.5vw, 64px) clamp(40px, 5vw, 72px);
+  }
+
+  /* JetBrains Mono's own line height (1.32), fixed, so the label is as high in every font. */
+  .place,
+  h2,
+  figcaption,
+  .status {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.32;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--leisteengrijs);
+  }
+
+  .place {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* The red dot: it pulses, unless the reader wants less motion. */
+  .live {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rood);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .live {
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--rood) 45%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--rood) 0%, transparent);
+    }
+  }
+
+  /* Kay's statement: Barlow 800, dark ink blue (15.7:1), the last full stop red. Two lines from
+     860 px, a sentence each; four below it, a half each: the newline between the halves breaks
+     the line (pre-line), and from 860 px it is a space. A line never wraps in Barlow (the
+     longest, "PE teacher and handball coach.", is 12.9em: 81% of the room at 6.3vw; the longest
+     half, "handball coach.", 6.5em: 272 px of the 280 at 320 px), nor in the stand-in, which is
+     narrower. Only with a reader's own text spacing (WCAG 1.4.12) does a line wrap, between
+     words, and a word too long for the line ("handbaltrainer." at 320 px) breaks: anywhere, so
+     the statement's box stays as wide as the page. Each line is one text, with nothing after
+     it, so nothing on it moves when Barlow comes. */
+  .statement {
+    overflow-wrap: anywhere;
+    font-family: Barlow, "Barlow stand-in", var(--font-text);
+    font-weight: 800;
+    font-size: clamp(42px, 6.3vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--donker-inktblauw);
+  }
+
+  .sentence {
+    display: block;
+    white-space: pre-line;
+  }
+
+  @media (min-width: 860px) {
+    .sentence {
+      white-space: normal;
+    }
+  }
+
+  /* The red full stop: the last sentence's text is painted, ink blue, and red in its last 0.195em.
+     The box ends 0.035em before the stop's advance ends (the letter spacing); in Barlow 800 the
+     stop's ink starts 0.192em from that end, and the t or s before it ends 0.213em from it, so
+     the stop is red and the letter before it isn't. An inline box's background runs on across
+     its lines (box-decoration-break: slice), so on four lines too the red is at the end. In print
+     and with forced colours, the text's own colour. */
+  .ends {
+    background-image: linear-gradient(to left, var(--rood) 0.195em, var(--donker-inktblauw) 0.195em);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media print, (forced-colors: active) {
+    .ends {
+      background: none;
+      color: var(--donker-inktblauw);
+    }
+  }
+
+  /* The work: lichtgrijs with dots in grijsblauw, every 24 px, as on a workbench's pegboard. */
+  .work {
+    padding: clamp(40px, 5vw, 80px) clamp(20px, 4.5vw, 64px);
+    background-color: var(--lichtgrijs);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--grijsblauw) 60%, transparent) 1.5px, transparent 2px);
+    background-size: 24px 24px;
+  }
+
+  .shelf {
+    max-width: 1312px;
+    margin-inline: auto;
+  }
+
+  .work .shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* One card for each project, at least 460 px wide where there is room: for now one. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+    align-items: start;
+    gap: 24px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: clamp(22px, 2.4vw, 32px);
+    border: 1px solid color-mix(in srgb, var(--donker-inktblauw) 10%, transparent);
+    border-radius: 22px;
+    background: var(--wit);
+    box-shadow: 0 24px 48px -32px color-mix(in srgb, var(--donker-inktblauw) 40%, transparent);
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* The court: Coachboard's half court to just past the 9-metre line, fading into the card. Its
+     ratio is the viewBox's, so nothing moves while the page loads. */
+  .court {
+    position: relative;
+    aspect-ratio: 216 / 178;
+  }
+
+  .court::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: calc(100% * 20 / 178);
+    background: linear-gradient(transparent, var(--wit));
+    pointer-events: none;
+  }
+
+  figcaption {
+    font-size: 12px;
+  }
+
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+
+  /* The project's name: Barlow Condensed 800 in capitals, with its stand-in until it loads. */
+  h3 {
+    font-family: "Barlow Condensed", "Barlow Condensed stand-in", var(--font-display);
+    font-weight: 800;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--donker-inktblauw);
+  }
+
+  /* The status, a word: white on royal blue (12.5:1). */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--koningsblauw);
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--wit);
+  }
+
+  /* Kay's sentence about Coachboard: slate grey on white (6.2:1). */
+  .product {
+    max-width: 30em;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--leisteengrijs);
+  }
+
+  /* The technique: tertiary text, dark grey (8.1:1). */
+  .tech {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--donkergrijs);
+  }
+
+  /* The link to Coachboard: Barlow 600, underlined in royal blue, with the arrow as an SVG. */
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--donker-inktblauw);
+    text-decoration: underline 2px var(--koningsblauw);
+    text-underline-offset: 5px;
+  }
+
+  .go svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The foot: dark ink blue to the window's foot, the address in white (15.7:1), large. */
+  .close {
+    flex: 1;
+    padding: clamp(32px, 4vw, 56px) clamp(20px, 4.5vw, 64px);
+    background: var(--donker-inktblauw);
+    color: var(--wit);
+  }
+
+  /* Barlow Condensed 700, underlined in red. The padding makes it 44 px high and more. Only
+     where it doesn't fit (a wider fallback font or a reader's own spacing, on a narrow screen)
+     it breaks, wherever the line ends. */
+  .email {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(30px, 6vw, 72px);
+    line-height: 1.1;
+    color: var(--wit);
+    text-decoration: underline 4px var(--rood);
+    text-underline-offset: 0.14em;
+  }
+
+  .email:hover {
+    color: var(--wit);
+    text-decoration-thickness: 7px;
+  }
+</style>

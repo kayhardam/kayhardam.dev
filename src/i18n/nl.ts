@@ -15,10 +15,10 @@ export const nl = {
   site: "kayhardam.dev",
   languages: "Taal",
   name: "Kay Hardam",
-  // The holding page (20 November 2026), the site while Kay redesigns it: Kay's own texts
-  // from earlier versions, word for word. statement: the hero's, 27 October to 5 November;
-  // product: About me, 31 October to 15 November; button: the Coachboard section, 18 October
-  // to 15 November. Which of his texts stand here is a proposal, not yet agreed with Kay.
+  // The holding page (20 November 2026): Kay's own texts from earlier versions, word for word.
+  // statement: the hero's, 27 October to 5 November; product: About me, 31 October to
+  // 15 November; button: the Coachboard section, 18 October to 15 November. The Werkbank shows
+  // all three, as on the artboard Kay chose to go live with (4 December 2026).
   holding: {
     // Two sentences, the first in dark ink blue, the second in royal blue; each in the two lines it has
     // on the page, so no line break depends on the font that has loaded (Holding.astro).
@@ -27,8 +27,17 @@ export const nl = {
       ["Ik bouw tools", "voor sport."],
     ],
     product: "Ik maak Coachboard: een digitaal tekenbord voor als handen en voeten niet genoeg zijn.",
-    // The link to Coachboard, without an arrow after it (Holding.astro).
+    // The link to Coachboard: without an arrow after it on the holding page; on the Werkbank with
+    // the arrow as an SVG.
     button: "Naar Coachboard",
+  },
+  // The Werkbank (Kay, 4 December 2026): artboard "2 · Werkbank" of the design, the site as a
+  // workshop of his projects. It also shows holding.statement, holding.product, holding.button,
+  // work.heading, work.items, board.court and board.counter; the attack's title is in its share
+  // link (src/data/opening.ts).
+  werkbank: {
+    // The label above the statement, with the red dot: Kay's word ("een werkplaats van mijn project(en)").
+    place: "Werkplaats",
   },
   hero: {
     // The link under the step lines: it opens the attack in Coachboard. The landing page has it too.

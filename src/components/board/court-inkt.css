@@ -1,0 +1,44 @@
+/*
+ * Coachboard's court in Coachboard's colours of today: Kay's palette, with the attack in royal
+ * blue and the defence in red (Coachboard's PR #107, December 2026), the Werkbank's card.
+ * Court.svelte is the copy at 4ceafd4, unchanged (src/lib/coachboard.test.ts), and Coachboard's
+ * Court.svelte of today differs from it only in its colours. The copy sets them as attributes;
+ * a CSS rule beats an attribute, so each is picked here by its attribute and given today's
+ * colour as a token of Inkt, as board.css does for Hars. The hex values are selectors, not
+ * colours (src/styles/colours.test.ts). The ball and the white edges are the same in both.
+ */
+
+/* The court: Coachboard's #f4f4f6. */
+.court-inkt [fill="#f1f5f9"] {
+  fill: var(--lichtgrijs);
+}
+
+/* The goal area: Coachboard's #e1e3e8, which is grijsblauw at 21% on lichtgrijs. */
+.court-inkt [fill="#dbe4ee"] {
+  fill: color-mix(in srgb, var(--grijsblauw) 21%, var(--lichtgrijs));
+}
+
+/* The lines: Coachboard's #5c6170. */
+.court-inkt [stroke="#64748b"] {
+  stroke: var(--leisteengrijs);
+}
+
+/* The arrows, their heads and the goal: Coachboard's #1e2235. Then the defence had the
+   arrows' colour; now it has its own, so a defender is a circle in it, and a head a path. */
+.court-inkt [stroke="#0f172a"] {
+  stroke: var(--donker-inktblauw);
+}
+
+.court-inkt path[fill="#0f172a"] {
+  fill: var(--donker-inktblauw);
+}
+
+/* The defence: Coachboard's #c8102e. */
+.court-inkt circle[fill="#0f172a"] {
+  fill: var(--rood);
+}
+
+/* The attack: Coachboard's #002395. */
+.court-inkt [fill="#15803d"] {
+  fill: var(--koningsblauw);
+}

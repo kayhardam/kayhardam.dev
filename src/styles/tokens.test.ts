@@ -25,6 +25,7 @@ const INKT = {
   donkergrijs: "#4a4f60",
   koningsblauw: "#002395",
   grijsblauw: "#9aa2b4",
+  rood: "#c8102e",
 } as const;
 
 const HARS = {
@@ -106,7 +107,7 @@ describe("the palette Oranje", () => {
 });
 
 describe("the palette Inkt", () => {
-  it("is exactly the seven colours, as custom properties", () => {
+  it("is exactly Kay's seven colours and Coachboard's red, as custom properties", () => {
     expect(palette("Inkt")).toEqual(INKT);
   });
 
@@ -121,6 +122,9 @@ describe("the palette Inkt", () => {
     ["koningsblauw", "wit"], // a link under the pointer, on the 404 page
     ["wit", "donker-inktblauw"], // the address on the foot
     ["grijsblauw", "donker-inktblauw"], // light text on a dark surface, as on Coachboard's foot
+    ["wit", "koningsblauw"], // the status "Live", a label on an attacker
+    ["wit", "rood"], // the keeper's label on the court
+    ["rood", "wit"], // the statement's last full stop
   ])("text: %s on %s is at least 4.5:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
@@ -128,19 +132,28 @@ describe("the palette Inkt", () => {
   // Lines: what has to be seen against what it touches.
   it.each<[Colour, Colour]>([
     ["koningsblauw", "wit"], // the focus ring on the ground, the line under a link on the 404 page
-    ["koningsblauw", "lichtgrijs"], // the focus ring on the stage, the line under the link
-    ["wit", "donker-inktblauw"], // the ring's white edge and the line under the address, on the dark foot
+    ["koningsblauw", "lichtgrijs"], // the focus ring on the stage, the line under the link, an attacker on the court
+    ["rood", "lichtgrijs"], // a defender on the court
+    ["leisteengrijs", "lichtgrijs"], // the court's lines
+    ["wit", "donker-inktblauw"], // the ring's white edge, on the dark foot
   ])("a line: %s on %s is at least 3:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
   });
 });
 
 // Known short, and how the page covers it: the focus ring in royal blue on the dark foot
-// (the address) is too faint, so the ring's white edge (base.css) is what shows there.
+// (the address) is too faint, so the ring's white edge (base.css) is what shows there. The
+// red line under the address is too faint as well: the address is the foot's only text, in
+// white, so it doesn't need its line to be seen as a link.
 describe("the palette Inkt on the foot", () => {
   it("needs the ring's white edge on the dark foot", () => {
     expect(contrast("koningsblauw", "donker-inktblauw")).toBeLessThan(3);
     expect(contrast("wit", "donker-inktblauw")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("has a red line under the address that is decoration, not the link's only sign", () => {
+    expect(contrast("rood", "donker-inktblauw")).toBeLessThan(3);
+    expect(contrast("wit", "donker-inktblauw")).toBeGreaterThanOrEqual(4.5);
   });
 });
 

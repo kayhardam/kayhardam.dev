@@ -30,14 +30,16 @@ for (const path of ["/", "/en/", missingPages[0]!, "/favicon.svg"]) {
   });
 }
 
-test("the fonts that load are the six weights of Hars, Barlow 500 among them", async ({ page }) => {
+test("the fonts that load are the six weights of Hars and Barlow 800, Barlow 500 among them", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const loaded = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === "loaded").map((f) => `${f.family.replaceAll('"', "")} ${f.weight}`),
   );
-  // The fonts of "Hars", self-hosted: Barlow 500 for running text at least, and nothing but the six weights.
-  const hars = ["Barlow 500", "Barlow 600", "Barlow Condensed 700", "Barlow Condensed 800", "JetBrains Mono 400", "JetBrains Mono 700"];
+  // The fonts of "Hars", self-hosted, and Barlow 800 for the Werkbank's statement: Barlow 500 for
+  // running text at least, and nothing but those seven weights. The Werkbank's stand-ins are the
+  // device's own fonts (local()), nothing that loads.
+  const hars = ["Barlow 500", "Barlow 600", "Barlow 800", "Barlow Condensed 700", "Barlow Condensed 800", "JetBrains Mono 400", "JetBrains Mono 700"];
   expect(loaded).toContain("Barlow 500");
-  expect(loaded.filter((font) => !hars.includes(font))).toEqual([]);
+  expect(loaded.filter((font) => !hars.includes(font) && !/^Barlow (Condensed )?stand-in 800$/.test(font))).toEqual([]);
 });

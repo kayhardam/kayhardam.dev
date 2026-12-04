@@ -9,13 +9,15 @@ import { defineConfig, devices } from "@playwright/test";
 const port = 8788;
 const deployed = process.env.E2E_BASE_URL;
 
-// The home page decides which page's specs run: the landing page (Landing.astro, Kay,
-// 25 November 2026) has e2e/landing.spec.ts, the holding page (Holding.astro, 20 November
-// 2026) e2e/holding.spec.ts, the full page (Home.astro) its own eight. The other specs (a11y,
+// The home page decides which page's specs run: the Werkbank (Werkbank.astro, Kay, 4 December
+// 2026) has e2e/werkbank.spec.ts, the landing page (Landing.astro, Kay, 25 November 2026)
+// e2e/landing.spec.ts, the holding page (Holding.astro, 20 November 2026) e2e/holding.spec.ts,
+// the full page (Home.astro) its own eight. The other specs (a11y,
 // i18n, icons, notfound, security, seo) hold for every page. The import line in
 // src/pages/index.astro decides, not what a comment in that file names.
 const home = readFileSync(new URL("./src/pages/index.astro", import.meta.url), "utf8").match(/^import \w+ from "\.\.\/components\/(\w+)\.astro";$/m)?.[1];
 const specs: Record<string, string[]> = {
+  Werkbank: ["werkbank"],
   Landing: ["landing"],
   Holding: ["holding"],
   Home: ["art", "board", "board-box", "lens", "narrow", "page", "play", "spacing"],

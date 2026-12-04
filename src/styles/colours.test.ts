@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 //   and with Court.svelte);
 // - board.css: Court.svelte's colours as selectors, [fill="#…"], which give each its Hars
 //   token; never as a value;
+// - court-inkt.css: the same, giving each Coachboard's colour of today as a token of Inkt
+//   (the Werkbank's card);
 // - BaseLayout.astro: theme-color, as a <meta> can't read a custom property; it must be the
 //   ground of the site's palette, krijt, wit or espresso.
 // Two more things are skipped: a comment line, which paints nothing, and public/, where the
@@ -44,6 +46,7 @@ function loose(file: string): string[] {
     if (file.startsWith("public/")) return [];
     if (file === "src/styles/tokens.css" && /^\s*--[\w-]+:\s*#[0-9a-f]{6};/i.test(line)) return [];
     if (file === "src/components/board/board.css" && /^\.board .*\[(fill|stroke)="#[0-9a-f]{6}"\].*[{,]$/i.test(line.trim())) return [];
+    if (file === "src/components/board/court-inkt.css" && /^\.court-inkt (\w+)?\[(fill|stroke)="#[0-9a-f]{6}"\] [{,]$/i.test(line.trim())) return [];
     if (file === "src/layouts/BaseLayout.astro" && line.includes(themeColor)) return [];
     // Comments that name a colour don't paint anything.
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) return [];
@@ -70,18 +73,42 @@ describe("colours", () => {
     expect(layout).toContain("<html lang={locale} data-palette={palette}>");
   });
 
-  // Coachboard's green is Coachboard's: in Court.svelte's copy, in board.css only as a selector,
-  // and in the scene's colours, where the keeper wears it and the board at the end has it
-  // (Kay, 25 November 2026).
-  it("has no green anywhere but in Court.svelte's copy, the scene's colours, and in board.css as a selector", () => {
+  // Coachboard's green is Coachboard's: in Court.svelte's copy, in board.css and court-inkt.css
+  // only as a selector, and in the scene's colours, where the keeper wears it and the board at
+  // the end has it (Kay, 25 November 2026).
+  it("has no green anywhere but in Court.svelte's copy, the scene's colours, and in board.css and court-inkt.css as a selector", () => {
     const green = /(#|\b0x)(15803d|16a34a|4ade80|22c55e)\b/i;
+    const selector = (file: string, line: string) => /(^|\/)(board|court-inkt)\.css$/.test(file) && /\[fill="#15803d"\].*\{$/.test(line.trim());
     const found = files
       .filter((f) => f !== "src/components/board/Court.svelte" && f !== sceneColours)
       .flatMap((file) =>
         readFileSync(join(root, file), "utf8")
           .split("\n")
-          .flatMap((line, i) => (green.test(line) && !(file.endsWith("board.css") && /\[fill="#15803d"\].*\{$/.test(line.trim())) ? [`${file}:${i + 1}`] : [])),
+          .flatMap((line, i) => (green.test(line) && !selector(file, line) ? [`${file}:${i + 1}`] : [])),
       );
     expect(found).toEqual([]);
+  });
+
+  // The Werkbank's court in Coachboard's colours of today (court-inkt.css): each colour of the
+  // copy at 4ceafd4 that differs from today's is picked, and given the token with today's value.
+  it("gives the court of the copy Coachboard's colours of today, as tokens of Inkt", () => {
+    const css = readFileSync(join(root, "src/components/board/court-inkt.css"), "utf8");
+    const rules = Object.fromEntries(
+      [...css.matchAll(/^\.court-inkt (\w*)\[(fill|stroke)="(#[0-9a-f]{6})"\] \{\n {2}(fill|stroke): (.+);$/gim)].map(([, tag, attr, hex, , value]) => [`${tag}[${attr}=${hex}]`, value]),
+    );
+    expect(rules).toEqual({
+      "[fill=#f1f5f9]": "var(--lichtgrijs)", // the court, #f4f4f6
+      "[fill=#dbe4ee]": "color-mix(in srgb, var(--grijsblauw) 21%, var(--lichtgrijs))", // the goal area, #e1e3e8
+      "[stroke=#64748b]": "var(--leisteengrijs)", // the lines, #5c6170
+      "[stroke=#0f172a]": "var(--donker-inktblauw)", // the arrows and the goal, #1e2235
+      "path[fill=#0f172a]": "var(--donker-inktblauw)", // the arrows' heads
+      "circle[fill=#0f172a]": "var(--rood)", // the defence, #c8102e
+      "[fill=#15803d]": "var(--koningsblauw)", // the attack, #002395
+    });
+    // The copy's colours are still those: a newer copy would need new selectors.
+    const court = readFileSync(join(root, "src/components/board/Court.svelte"), "utf8");
+    for (const [name, hex] of Object.entries({ court: "#f1f5f9", area: "#dbe4ee", line: "#64748b", ink: "#0f172a", attack: "#15803d", defence: "#0f172a" })) {
+      expect(court).toContain(`${name}: "${hex}",`);
+    }
   });
 });

@@ -161,15 +161,20 @@ for (const path of ["/", "/en/"]) {
   }
 
   // Before the fonts load, a scaled system font stands in: the page doesn't scroll, and the
-  // statement has as many lines as with Barlow.
+  // statement has as many lines as with Barlow. The stand-in is a font the device has, found by
+  // its name (local()): Chromium finds Liberation Sans Bold in CI, Safari finds Helvetica or Arial
+  // on Apple's devices, but WebKit on Linux doesn't find it by name. Without a stand-in the lines
+  // may wrap in the device's own font; the page still doesn't scroll.
   for (const width of [320, 375, 1280]) {
-    test(`${path} at ${width} px without the fonts: no horizontal scroll, the statement in ${width < 860 ? 4 : 2} lines`, async ({ page }) => {
+    test(`${path} at ${width} px without the fonts: no horizontal scroll, the statement in ${width < 860 ? 4 : 2} lines with the stand-in`, async ({ page, browserName }) => {
       await page.route("**/*.{woff,woff2}", (route) => route.abort());
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       expect(await page.evaluate(() => [...document.fonts].some((f) => f.status === "loaded" && f.family === "Barlow"))).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      expect(await linesOf(page)).toBeCloseTo(width < 860 ? 4 : 2, 1);
+      const standIn = await page.evaluate(() => [...document.fonts].find((f) => f.family.replaceAll('"', "") === "Barlow stand-in")?.status);
+      if (browserName === "chromium") expect(standIn).toBe("loaded");
+      if (standIn === "loaded") expect(await linesOf(page)).toBeCloseTo(width < 860 ? 4 : 2, 1);
     });
   }
 }

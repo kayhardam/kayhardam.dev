@@ -374,15 +374,24 @@ const statement = t.holding.statement.map((halves, s, all) => ({ words: halves.j
     gap: 14px;
   }
 
+  /* The name and its status, as wide as the card at most (the name may be cut off below). */
   .title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 16px;
+    max-width: 100%;
   }
 
-  /* The project's name: Barlow Condensed 800 in capitals, with its stand-in until it loads. */
+  /* The project's name: Barlow Condensed 800 in capitals, with its stand-in until it loads. Where
+     a device has no stand-in, its own bold font may be wider than the card on a phone (CI's
+     WebKit, 330 px at 320): then the name is cut off until Barlow Condensed has loaded, as the
+     header's name is, and the page doesn't scroll. In Barlow Condensed it is 176 px, 216 px with
+     a reader's own text spacing: whole in the card's 236 px at 320 px. */
   h3 {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
     font-family: "Barlow Condensed", "Barlow Condensed stand-in", var(--font-display);
     font-weight: 800;
     font-size: 36px;

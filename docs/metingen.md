@@ -1356,7 +1356,7 @@ Inkt krijgt een achtste kleur, het rood van Coachboard (`--rood #c8102e`): de ve
 - **Tikvlakken:** 5 links (de naam, NL, EN, de link naar Coachboard, het adres), geen onder 44 px, op telefoonbreedte en op 1280 px.
 - **axe** (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`): 0 bevindingen, op telefoonbreedte en op 1280 px. Tab bereikt elke link in volgorde, met de ring.
 - **Tekstafstand (WCAG 1.4.12):** met regelhoogte 1,5, letters 0,12em en woorden 0,16em lopen de regels van het statement door in plaats van afgekapt te worden, en zijn het statement, de naam van het project en de status heel, op 320, 393, 560, 860, 1280 en 1440 px. Op 320 px breekt "handbaltrainer." dan midden in het woord: het is breder dan de pagina.
-- **Zonder de lettertypen** (320, 375 en 1280 px): geen horizontaal scrollen; het statement heeft evenveel regels als met Barlow.
+- **Zonder de lettertypen** (320, 375 en 1280 px): geen horizontaal scrollen; het statement heeft evenveel regels als met Barlow. WebKit op Linux (de CI) vindt de vervanger niet bij naam en neemt zijn eigen vette letter: dan lopen de regels anders, en is "COACHBOARD" op 320 px breder dan de kaart (330 px in de eerste CI-run). De naam wordt nu afgekapt tot Barlow Condensed er is, zoals de naam in de kopbalk; de pagina scrolt nooit opzij.
 - **Minder beweging:** de stip pulseert niet.
 
 ### Verschuiven bij het laden

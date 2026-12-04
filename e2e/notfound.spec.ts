@@ -21,7 +21,7 @@ for (const path of missingPages) {
 }
 
 // The links as the home page's: the text's colour, Barlow 600, underlined in the accent of the
-// site's palette (inkt and ink blue in Inkt, room and amber in Hars).
+// site's palette (dark ink blue and royal blue in Inkt, room and amber in Hars).
 test("the links: the text's colour, 600, underlined in the accent", async ({ page }) => {
   await page.goto(missingPages[0]!);
   const palette = await paletteOf(page);

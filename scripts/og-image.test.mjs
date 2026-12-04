@@ -32,26 +32,26 @@ describe("og.png", () => {
       return "#" + [...data.subarray(i, i + 3)].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
     };
     for (const [x, y] of [[0, 0], [1199, 0], [0, 629], [1199, 629], [0, 315], [1199, 315], [600, 0], [600, 629]]) {
-      expect(hex(x, y), `${x},${y}`).toBe("#FDFBF8");
+      expect(hex(x, y), `${x},${y}`).toBe("#FFFFFF");
     }
-    // The photo on the left, with its ink-blue edge; the logo on the right: the
-    // ink-blue player as in the header, above the label KH, and the ball, the
-    // page's colour inside its ink-blue edge (phase 10).
-    expect(hex(443, 270), "the photo").not.toBe("#FDFBF8");
-    expect(hex(317, 270), "the photo's edge").toBe("#1E40AF");
-    expect(hex(727, 230), "the logo").toBe("#1E40AF");
-    expect(hex(839, 181), "the ball").toBe("#FDFBF8");
-    expect(hex(878, 181), "the ball's edge").toBe("#1E40AF");
+    // The photo on the left, with its royal-blue edge; the logo on the right: the
+    // royal-blue player as in the header, above the label KH, and the ball, the
+    // page's colour inside its royal-blue edge (Inkt, 4 December 2026).
+    expect(hex(443, 270), "the photo").not.toBe("#FFFFFF");
+    expect(hex(317, 270), "the photo's edge").toBe("#002395");
+    expect(hex(727, 230), "the logo").toBe("#002395");
+    expect(hex(839, 181), "the ball").toBe("#FFFFFF");
+    expect(hex(878, 181), "the ball's edge").toBe("#002395");
     // Between the two.
-    expect(hex(598, 270)).toBe("#FDFBF8");
-    // kayhardam.dev below them, dark.
-    expect(hex(600, 470), "the text").toBe("#1F1A17");
+    expect(hex(598, 270)).toBe("#FFFFFF");
+    // kayhardam.dev below them, in dark ink blue.
+    expect(hex(600, 470), "the text").toBe("#1E2235");
 
     // The square WhatsApp shows compactly: no pixel outside it that isn't the page's colour.
     const outside = [];
     for (let y = 0; y < info.height; y++) {
       for (let x = 0; x < info.width; x++) {
-        if ((x < 285 || x > 915) && hex(x, y) !== "#FDFBF8") outside.push(`${x},${y}`);
+        if ((x < 285 || x > 915) && hex(x, y) !== "#FFFFFF") outside.push(`${x},${y}`);
       }
     }
     expect(outside).toEqual([]);

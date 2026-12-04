@@ -51,19 +51,19 @@ for (const { path, t, locale } of pages) {
     await expect(page.locator("astro-island")).toHaveCount(0);
   });
 
-  // The palette Inkt (Kay, 20 November 2026): the ground papier, the stage linnen, the statement's
-  // first sentence in inkt and its second in ink blue, the foot ink blue with the address in papier.
+  // The palette Inkt (Kay, 4 December 2026): the ground white, the stage lichtgrijs, the statement's
+  // first sentence in dark ink blue and its second in royal blue, the foot dark ink blue with the address in white.
   test(`${path}: the page is in Inkt`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("data-palette", "inkt");
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#fdfbf8");
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(253, 251, 248)");
-    await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgb(253, 251, 248)");
-    await expect(page.locator(".who")).toHaveCSS("background-color", "rgb(245, 241, 235)");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ffffff");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(page.locator(".who")).toHaveCSS("background-color", "rgb(244, 244, 246)");
     const colours = await page.locator(".statement .sentence").evaluateAll((all) => all.map((s) => getComputedStyle(s).color));
-    expect(colours).toEqual(["rgb(31, 26, 23)", "rgb(30, 64, 175)"]);
-    await expect(page.locator(".close")).toHaveCSS("background-color", "rgb(30, 64, 175)");
-    await expect(page.locator(".email")).toHaveCSS("color", "rgb(253, 251, 248)");
+    expect(colours).toEqual(["rgb(30, 34, 53)", "rgb(0, 35, 149)"]);
+    await expect(page.locator(".close")).toHaveCSS("background-color", "rgb(30, 34, 53)");
+    await expect(page.locator(".email")).toHaveCSS("color", "rgb(255, 255, 255)");
   });
 }
 
@@ -157,7 +157,7 @@ for (const path of ["/", "/en/"]) {
 
 // The page fills the window. The stage is 70% of its height with the header, so the foot
 // starts at the same place whatever the text above it does; the foot, with the address on
-// ink blue, goes on to the window's foot, and nothing scrolls.
+// dark ink blue, goes on to the window's foot, and nothing scrolls.
 for (const [width, height] of [
   [1280, 800],
   [393, 800],

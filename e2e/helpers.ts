@@ -28,7 +28,7 @@ export const missingPages = ["/does-not-exist/", "/en/does-not-exist/"];
  */
 const palettes = {
   oranje: { ground: "rgb(248, 250, 252)", text: "rgb(15, 23, 42)", accent: "rgb(234, 88, 12)" },
-  inkt: { ground: "rgb(253, 251, 248)", text: "rgb(31, 26, 23)", accent: "rgb(30, 64, 175)" },
+  inkt: { ground: "rgb(255, 255, 255)", text: "rgb(30, 34, 53)", accent: "rgb(0, 35, 149)" },
   hars: { ground: "rgb(22, 17, 13)", text: "rgb(255, 246, 232)", accent: "rgb(255, 179, 0)" },
 } as const;
 

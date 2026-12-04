@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 // The three palettes in tokens.css, as custom properties, and the contrasts the pages
 // rely on (WCAG 2.2 AA): text at least 4.5:1, large text and lines (players, the
 // ball, the court's lines, the focus ring) at least 3:1. "Oranje" (Kay, 25 November
-// 2026) is the landing page's and the 404 page's; "Inkt" (Kay, 20 November 2026) the
-// holding page's; "Hars" (Kay, 15 November 2026) the full page's.
+// 2026) is the landing page's; "Inkt" (Kay, 4 December 2026: Kay's palette, the one
+// Coachboard has) the holding page's and the 404 page's; "Hars" (Kay, 15 November 2026) the full page's.
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 
@@ -18,11 +18,13 @@ const ORANJE = {
 } as const;
 
 const INKT = {
-  papier: "#fdfbf8",
-  linnen: "#f5f1eb",
-  inkt: "#1f1a17",
-  grafiet: "#4a433d",
-  inktblauw: "#1e40af",
+  wit: "#ffffff",
+  lichtgrijs: "#f4f4f6",
+  "donker-inktblauw": "#1e2235",
+  leisteengrijs: "#5c6170",
+  donkergrijs: "#4a4f60",
+  koningsblauw: "#002395",
+  grijsblauw: "#9aa2b4",
 } as const;
 
 const HARS = {
@@ -70,7 +72,7 @@ describe("the tokens", () => {
       const block = css.slice(start, css.indexOf("}", start));
       return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*var\(--([\w-]+)\)/g)].map(([, role, token]) => [role!, token!]));
     };
-    expect(roles(":root")).toEqual({ ground: "papier", "on-ground": "inkt", second: "grafiet", accent: "inktblauw", "on-accent": "papier" });
+    expect(roles(":root")).toEqual({ ground: "wit", "on-ground": "donker-inktblauw", second: "leisteengrijs", accent: "koningsblauw", "on-accent": "wit" });
     expect(roles(':root[data-palette="oranje"]')).toEqual({ ground: "krijt", "on-ground": "marine", second: "leisteen", accent: "oranje", "on-accent": "marine" });
     expect(roles(':root[data-palette="hars"]')).toEqual({ ground: "espresso", "on-ground": "room", second: "zand", accent: "amber", "on-accent": "espresso" });
   });
@@ -104,29 +106,41 @@ describe("the palette Oranje", () => {
 });
 
 describe("the palette Inkt", () => {
-  it("is exactly the five colours, as custom properties", () => {
+  it("is exactly the seven colours, as custom properties", () => {
     expect(palette("Inkt")).toEqual(INKT);
   });
 
   // Text: the foreground on the background it stands on.
   it.each<[Colour, Colour]>([
-    ["inkt", "papier"], // the header, the 404 page
-    ["inkt", "linnen"], // the statement's first sentence, the sentence about Coachboard, the link
-    ["grafiet", "papier"], // secondary text: the other language, the 404 page's sentence
-    ["inktblauw", "linnen"], // the statement's second sentence
-    ["inktblauw", "papier"], // a link under the pointer, on the 404 page
-    ["papier", "inktblauw"], // the address on the foot
+    ["donker-inktblauw", "wit"], // the header, the 404 page
+    ["donker-inktblauw", "lichtgrijs"], // the statement's first sentence, the sentence about Coachboard, the link
+    ["leisteengrijs", "wit"], // secondary text: the other language, the 404 page's sentence
+    ["leisteengrijs", "lichtgrijs"],
+    ["donkergrijs", "wit"], // tertiary text
+    ["koningsblauw", "lichtgrijs"], // the statement's second sentence, the link under the pointer
+    ["koningsblauw", "wit"], // a link under the pointer, on the 404 page
+    ["wit", "donker-inktblauw"], // the address on the foot
+    ["grijsblauw", "donker-inktblauw"], // light text on a dark surface, as on Coachboard's foot
   ])("text: %s on %s is at least 4.5:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
   // Lines: what has to be seen against what it touches.
   it.each<[Colour, Colour]>([
-    ["inktblauw", "papier"], // the focus ring on the ground, the line under a link on the 404 page
-    ["inktblauw", "linnen"], // the focus ring on the stage, the line under the link
-    ["papier", "inktblauw"], // the ring's papier edge, on the ink-blue foot
+    ["koningsblauw", "wit"], // the focus ring on the ground, the line under a link on the 404 page
+    ["koningsblauw", "lichtgrijs"], // the focus ring on the stage, the line under the link
+    ["wit", "donker-inktblauw"], // the ring's white edge and the line under the address, on the dark foot
   ])("a line: %s on %s is at least 3:1", (fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// Known short, and how the page covers it: the focus ring in royal blue on the dark foot
+// (the address) is too faint, so the ring's white edge (base.css) is what shows there.
+describe("the palette Inkt on the foot", () => {
+  it("needs the ring's white edge on the dark foot", () => {
+    expect(contrast("koningsblauw", "donker-inktblauw")).toBeLessThan(3);
+    expect(contrast("wit", "donker-inktblauw")).toBeGreaterThanOrEqual(3);
   });
 });
 

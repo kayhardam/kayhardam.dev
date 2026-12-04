@@ -10,7 +10,7 @@
   margin: 0;
 }
 
-/* The ground of the site's palette (tokens.css): papier with inkt text in Inkt (16.7:1),
+/* The ground of the site's palette (tokens.css): white with dark ink-blue text in Inkt (15.7:1),
    espresso with room text in Hars (17.5:1). */
 html {
   background: var(--ground);
@@ -57,8 +57,8 @@ a {
 
 /* The focus ring: 3 px of the accent, 2 px out, with an edge in the ground's colour
    around it (the shadow, 2 px beyond the ring), so it shows on every background. In
-   Inkt: ink blue is 8.4:1 on the ground and 7.8:1 on the stage; on the ink-blue foot
-   the papier edge shows. In Hars: amber is 9.4:1 on the hero, 10.5:1 on the ground;
+   Inkt: royal blue is 12.5:1 on the ground and 11.4:1 on the stage; on the dark foot
+   the white edge shows. In Hars: amber is 9.4:1 on the hero, 10.5:1 on the ground;
    on amber the espresso edge shows. */
 :focus-visible {
   outline: var(--ring) solid var(--accent);

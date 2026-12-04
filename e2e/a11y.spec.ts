@@ -47,7 +47,7 @@ for (const path of [...allPages(), missingPages[0]!]) {
   }
 
   // The ring: 3 px of the accent, 2 px out, with an edge in the ground's colour around it (the shadow).
-  // In Inkt (Kay, 20 November 2026) ink blue with a papier edge; in Hars (Kay, 15 November 2026) amber with an espresso edge.
+  // In Inkt (Kay, 4 December 2026) royal blue with a white edge; in Hars (Kay, 15 November 2026) amber with an espresso edge.
   // Tab reaches every link and button and the lens's frame, in the page's order, and each has the ring.
   test(`${path}: Tab reaches every stop in order, each with the ring: 3 px of the accent, 2 px out, with an edge in the ground's colour`, async ({ page, browserName }) => {
     await page.goto(path);

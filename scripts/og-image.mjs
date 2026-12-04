@@ -9,12 +9,16 @@
 // font, so the image no longer depends on the machine's fonts. Run it again
 // only when the photo, the logo, the colours or the font change.
 //
-// In the middle: Kay's photo of 260 px, round with an ink-blue edge of 8 px like
+// The colours and the font are the built page's: the roles of the site's palette
+// (tokens.css: --ground, --on-ground, --accent), in Inkt since 4 December 2026
+// white, dark ink blue and royal blue, and the header's font, Barlow Condensed 800.
+//
+// In the middle: Kay's photo of 260 px, round with a royal-blue edge of 8 px like
 // the photo in About me, and 48 px beside it the KH logo as in the header: the
-// ink-blue player from public/favicon.svg with the ball. The player is as large
+// royal-blue player from public/favicon.svg with the ball. The player is as large
 // as before, 19 units in 210 px, so the logo's 24 × 22 units are 265 × 243 px;
 // the player and the photo are centred on each other, the ball sticks out above.
-// 34 px below them kayhardam.dev as in the header, 64 px. The photo is the clean
+// 34 px below them kayhardam.dev, 84 px. The photo is the clean
 // copy, src/assets/kay-hardam.jpg; the PNG keeps none of its metadata
 // (og-image.test.mjs). It reads dist/ without a server (page.route()) for the
 // site's CSS and fonts. The text is placed by its ink, not its line box: first
@@ -37,7 +41,10 @@ const LOGO = { x: -9.5, y: -12.5, width: 24, height: 22, ballTop: -12.45 };
 const [LOGO_W, LOGO_H] = [LOGO.width * UNIT, LOGO.height * UNIT];
 /** How far the ball sticks out above the photo, with the player and the photo centred on each other. */
 const ABOVE = -LOGO.ballTop * UNIT - PHOTO / 2;
-const BG = [0xfd, 0xfb, 0xf8];
+/** The ground: white in Inkt. */
+const BG = [0xff, 0xff, 0xff];
+const GROUND = "#FFFFFF";
+const ACCENT = "#002395";
 
 if (!existsSync(join(dist, "index.html"))) {
   console.error("No dist/: run `npm run build` first.");
@@ -63,31 +70,33 @@ async function ink(png) {
 
 const source = readFileSync(join(dist, "index.html"), "utf8");
 const styles = [...source.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map((m) => m[0]).join("\n");
-// The image is still phase 10's, drawn with that design's tokens. Hars took them out of the
-// build (15 November 2026), so until the image is made in Hars this script can't draw it:
-// stop here, before public/og.png is overwritten with a broken one.
-const missing = ["--color-bg", "--color-text", "--color-accent", "--font-sans"].filter((token) => !styles.includes(`${token}:`));
-if (missing.length) {
-  console.error(`The build's CSS has no ${missing.join(", ")}: og-image.mjs still draws the phase-10 image. Nothing written.`);
+// The site's palette, as the page puts it on <html>, so the roles below are its colours.
+const palette = source.match(/<html[^>]* data-palette="([a-z]+)"/)?.[1];
+// Stop before public/og.png is overwritten with a broken one: the roles and the font must be there,
+// and the page in Inkt, whose ground and accent the logo's ball and BG above are.
+const missing = ["--ground", "--on-ground", "--accent", "--font-display"].filter((token) => !styles.includes(`${token}:`));
+if (missing.length || palette !== "inkt") {
+  console.error(`The build's CSS has no ${missing.join(", ") || "palette Inkt"}: og-image.mjs draws the image in Inkt. Nothing written.`);
   process.exit(1);
 }
 const site = readFileSync(fileURLToPath(new URL("../src/i18n/nl.ts", import.meta.url)), "utf8").match(/site: "([^"]+)"/)[1];
 // The logo as in the header: the favicon's player with the ball, in the header's viewBox.
 const logo = readFileSync(join(dist, "favicon.svg"), "utf8")
   .replace('viewBox="-9.5 -9.5 19 19"', `viewBox="${LOGO.x} ${LOGO.y} ${LOGO.width} ${LOGO.height}" width="${LOGO_W}" height="${LOGO_H}" aria-hidden="true"`)
-  .replace("</svg>", '<circle cx="10.2" cy="-8.2" r="3.4" fill="#FDFBF8" stroke="#1E40AF" stroke-width="1.7"/></svg>');
+  .replace("</svg>", `<circle cx="10.2" cy="-8.2" r="3.4" fill="${GROUND}" stroke="${ACCENT}" stroke-width="1.7"/></svg>`);
 const photo = `data:image/jpeg;base64,${readFileSync(fileURLToPath(new URL("../src/assets/kay-hardam.jpg", import.meta.url))).toString("base64")}`;
 
-const page = (body) => `<!doctype html><html lang="nl"><head><meta charset="utf-8">${styles}
+const page = (body) => `<!doctype html><html lang="nl" data-palette="${palette}"><head><meta charset="utf-8">${styles}
 <style>
-  html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: var(--color-bg); }
+  html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: var(--ground); }
   body > * { position: absolute; }
-  .site { font-family: var(--font-sans); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.01em;
-    color: var(--color-text); white-space: nowrap; }
-  .photo { width: ${PHOTO}px; height: ${PHOTO}px; border: ${EDGE}px solid var(--color-accent); border-radius: 50%; object-fit: cover; }
+  .site { font-family: var(--font-display); font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: 0.01em;
+    color: var(--on-ground); white-space: nowrap; }
+  .photo { width: ${PHOTO}px; height: ${PHOTO}px; border: ${EDGE}px solid var(--accent); border-radius: 50%; object-fit: cover; }
 </style></head><body>${body}</body></html>`;
 
-const browser = await chromium.launch();
+// CHROME_PATH: a local Chrome where Playwright's own Chromium can't be installed.
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const tab = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
 let html = "";
 await tab.route(`${origin}/**`, (route) => {

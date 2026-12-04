@@ -20,7 +20,7 @@ export const nl = {
   // product: About me, 31 October to 15 November; button: the Coachboard section, 18 October
   // to 15 November. Which of his texts stand here is a proposal, not yet agreed with Kay.
   holding: {
-    // Two sentences, the first in inkt, the second in ink blue; each in the two lines it has
+    // Two sentences, the first in dark ink blue, the second in royal blue; each in the two lines it has
     // on the page, so no line break depends on the font that has loaded (Holding.astro).
     statement: [
       ["Gymleraar en", "handbaltrainer."],

@@ -329,7 +329,11 @@ const statement = t.holding.statement.map((halves, s, all) => ({ words: halves.j
     gap: 24px;
   }
 
+  /* At most as wide as a column at 1440 px, (1312 − 24) / 2: where only one column fits (from
+     about 860 to 1060 px), the one card would otherwise fill the work's whole width, its court
+     twice as large as on the artboard. */
   .card {
+    max-width: 644px;
     display: flex;
     flex-direction: column;
     gap: 22px;

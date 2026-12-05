@@ -27,7 +27,8 @@
 /* The palette "Inkt" (Kay, 4 December 2026): Kay's palette, the one Coachboard has, seven
    colours with Kay's own names, and Coachboard's red, for the Werkbank, the holding page and the
    404 page. The royal blue is the favicons' and the share image's. The red came back with the
-   Werkbank (Kay: "het rood mag er ook in terugkomen"); its name is Claude's, until Kay agrees. */
+   Werkbank (Kay: "het rood mag er ook in terugkomen"). Its name says what it is, not what it is
+   for, like the other seven: it has four uses (Kay agreed, 5 December 2026). */
 :root {
   --wit: #ffffff; /* the main ground, text on dark surfaces */
   --lichtgrijs: #f4f4f6; /* the ground of sections: the stage, the work */

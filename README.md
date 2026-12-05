@@ -3,11 +3,11 @@
 Kay Hardam's personal landing page, live at https://kayhardam.dev in Dutch and English.
 PE teacher and handball coach; I build tools for sports.
 
-The hero plays a shared board from [Coachboard](https://handballcoachboard.com), the digital
+The page shows a shared board from [Coachboard](https://handballcoachboard.com), the digital
 tactics board for handball I'm building. The board's code is copied from the Coachboard repo,
 unchanged and guarded by tests.
 
-- Astro 7, static: no JavaScript except one Svelte island, the board
+- Astro 7, static: no JavaScript; the board is a Svelte component rendered at build time
 - Cloudflare Workers, deployed by Workers Builds on every merge to `main`
 - CSP `'self'` only, no analytics, no cookies
 

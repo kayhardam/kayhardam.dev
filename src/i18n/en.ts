@@ -20,6 +20,10 @@ export const en: Text = {
     product: "I make Coachboard: a digital drawing board for when hands and feet aren’t enough.",
     button: "Go to Coachboard",
   },
+  // werkbank: a proposal (4 December 2026), not yet agreed with Kay.
+  werkbank: {
+    place: "Workshop",
+  },
   hero: {
     button: "Edit this play in Coachboard",
   },

@@ -25,17 +25,18 @@
 }
 
 /* The palette "Inkt" (Kay, 4 December 2026): Kay's palette, the one Coachboard has, seven
-   colours with Kay's own names, for the holding page and the 404 page. The royal blue is the
-   favicons' and the share image's. Tertiary text and the gradient's colour aren't on the
-   holding page; they are there for the redesign. */
+   colours with Kay's own names, and Coachboard's red, for the Werkbank, the holding page and the
+   404 page. The royal blue is the favicons' and the share image's. The red came back with the
+   Werkbank (Kay: "het rood mag er ook in terugkomen"); its name is Claude's, until Kay agrees. */
 :root {
   --wit: #ffffff; /* the main ground, text on dark surfaces */
-  --lichtgrijs: #f4f4f6; /* the ground of sections: the stage */
+  --lichtgrijs: #f4f4f6; /* the ground of sections: the stage, the work */
   --donker-inktblauw: #1e2235; /* primary text and dark surfaces: the foot */
   --leisteengrijs: #5c6170; /* secondary text */
-  --donkergrijs: #4a4f60; /* tertiary text */
-  --koningsblauw: #002395; /* the accent for links, buttons and borders: the statement's second sentence, the lines under links, the focus ring */
-  --grijsblauw: #9aa2b4; /* colour in a gradient */
+  --donkergrijs: #4a4f60; /* tertiary text: the technique */
+  --koningsblauw: #002395; /* the accent for links, buttons and borders: the lines under links, the focus ring, the attack on the court */
+  --grijsblauw: #9aa2b4; /* colour in a gradient: the dots behind the work */
+  --rood: #c8102e; /* Coachboard's defence on the court, the live dot, the statement's last full stop, the line under the address */
 }
 
 /* The palette "Hars" (Kay, 15 November 2026): eight colours, for the full page,

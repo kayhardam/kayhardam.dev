@@ -2,12 +2,15 @@
 // The fonts of "Hars" (Kay, 15 November 2026), Latin only, self-hosted (CSP 'self'),
 // each with font-display: swap (Fontsource's CSS): Barlow Condensed 700/800 for
 // headings and figures, Barlow 500/600 for running text, JetBrains Mono 400/700
-// for the step lines and measures. A browser fetches a weight only when the page
-// uses it. Barlow Condensed 800 is preloaded: the hero's sentence is in it.
+// for the step lines and measures; and Barlow 800 for the Werkbank's statement
+// (4 December 2026). A browser fetches a weight only when the page uses it. The
+// font of a page's largest text is preloaded: Barlow Condensed 800, unless the page
+// names another (`preload`; the Werkbank names Barlow 800).
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/barlow/latin-500.css";
 import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-800.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import heavy from "@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url";
@@ -23,9 +26,9 @@ import { defaultLocale, locales, text, type Locale } from "../i18n";
  * of search results (404): no canonical, no hreflang, no description and no Open
  * Graph (phase 6: nobody shares a 404).
  */
-type Props = { title: string } & ({ description: string; noindex?: false } | { description?: never; noindex: true });
+type Props = { title: string; preload?: string } & ({ description: string; noindex?: false } | { description?: never; noindex: true });
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, preload = heavy } = Astro.props;
 const locale = (Astro.currentLocale ?? defaultLocale) as Locale;
 const t = text(locale);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -59,7 +62,7 @@ const themeColor = { oranje: "#f8fafc", inkt: "#ffffff", hars: "#16110d" }[palet
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="preload" href={heavy} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={preload} as="font" type="font/woff2" crossorigin />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     {alternates.map(([hreflang, href]) => <link rel="alternate" hreflang={hreflang} href={href} />)}
     {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={xDefault} />}

@@ -1,7 +1,8 @@
 import type { Locale } from "../i18n";
 import { settle, type Arrow, type Board, type Player, type Pt } from "../lib/board/format";
 
-// The landing page's attack (Kay, 25 November 2026): "Kruising MO–LO" from Coachboard's library
+// The landing page's attack (Kay, 25 November 2026), also the one on the Werkbank's card (its first
+// step, 4 December 2026): "Kruising MO–LO" from Coachboard's library
 // (src/content/library/nl/crossing-cb-lb.md in Coachboard), as a share link per language. The
 // link is the contract, as in boards.ts: the opening's captions are its step sentences, its
 // title names the attack, the players' labels are the scene's, and "Bewerk deze aanval in

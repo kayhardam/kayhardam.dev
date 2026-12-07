@@ -20,7 +20,7 @@ export const en: Text = {
     product: "I make Coachboard: a digital drawing board for when hands and feet aren’t enough.",
     button: "Go to Coachboard",
   },
-  // werkbank: a proposal (4 December 2026), not yet agreed with Kay.
+  // werkbank: "Workshop" for "Werkplaats", agreed with Kay (5 December 2026).
   werkbank: {
     place: "Workshop",
   },
@@ -36,7 +36,8 @@ export const en: Text = {
   },
   board: {
     court: "Handball court",
-    // counter, steps and ball: a proposal (Hars, 15 November 2026), not yet agreed with Kay.
+    // counter: agreed with Kay (5 December 2026), as the Werkbank's caption shows it ("Step 1/4").
+    // steps and ball: a proposal (Hars, 15 November 2026), not yet agreed with Kay.
     counter: "Step {n}/{count}",
     step: "Step {n} of {count}",
     steps: "Steps",
@@ -59,7 +60,8 @@ export const en: Text = {
     keys: "Move the lens with the arrow keys.",
     image: "Screenshot of Coachboard’s editor on a phone, with a new board.",
   },
-  // work, talk and close: a proposal (15 November 2026), not yet agreed with Kay.
+  // work: "Work" and "Live", which the Werkbank shows, agreed with Kay (5 December 2026).
+  // talk and close: a proposal (15 November 2026), not yet agreed with Kay.
   work: {
     heading: "Work",
     items: [{ name: "Coachboard", status: "Live", tech: "Astro · Svelte 5 · TypeScript · Cloudflare Workers" }],

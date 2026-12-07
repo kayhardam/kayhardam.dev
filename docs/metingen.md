@@ -1401,3 +1401,32 @@ De budgetten zijn niet aangepast.
 - `npm run verify` groen: 225 unittests, links (22 interne links in 3 pagina's), budget (19 controles).
 - e2e in de container, alleen project `android` (geen WebKit), met de Chrome van de container: alle 127 groen, waarvan 68 in `e2e/werkbank.spec.ts`. De volledige e2e in beide projecten: CI op de pull request.
 - De weg terug naar de tussenpagina: `Holding.astro` weer in de twee paginabestanden; het palet blijft `"inkt"`.
+
+## Opruimen (5 december 2026)
+
+Branch `fase-14-opruimen`. Kay beslist over vier open punten (5 december 2026): `README.md` beschrijft de Werkbank, het rood houdt de naam `--rood`, en het Engels van de Werkbank ("Workshop", "Work", "Live" en "Step 1/4") is geen voorstel meer. Op de pagina verandert niets. Gemeten in Chrome for Testing 158 (Playwright 1.64.1) in een Linux-container.
+
+### De build
+
+`dist/` is byte voor byte die van `main` (`de2b305`, fase 13): op beide gebouwd, dezelfde 26 bestanden met dezelfde SHA-256. Wat verandert, is commentaar in `tokens.css` en `en.ts`, en tekst buiten de build (`README.md`, `AGENTS.md`). Lighthouse, verschuiven bij het laden en de breedtes zijn dus die van fase 13: niet opnieuw gemeten.
+
+`npm run budget` geeft voor HTML `/` 5,9 KB gzip (budget 15,2 KB). De tabel van fase 13 noemt 5,7 KB: die meting was van vóór de laatste aanpassingen aan de CSS van de Werkbank (op `ddc4342` 5,8 KB, op `main` 5,9 KB).
+
+### Het bijschrift onder het veld
+
+Gemeten voor de keuze tussen "Step 1/4" en "Step 1 of 4": de breedte van het bijschrift (JetBrains Mono 400, 12 px, hoofdletters, letters 0,14em), met het lettertype geladen. In de kaart heeft het 234 px op 320 px, en 274 px op 360 px.
+
+| Bijschrift | Breedte | 320 px | Vanaf 360 px |
+|---|--:|---|---|
+| Crossing CB–LB · Step 1/4 | 222 px | één regel | één regel |
+| Crossing CB–LB · Step 1 of 4 | 249 px | twee regels | één regel |
+| Crossing CB–LB · 1/4 | 178 px | één regel | één regel |
+| Kruising MO–LO · Stap 1/4 | 222 px | één regel | één regel |
+| Kruising MO–LO · Stap 1 van 4 | 258 px | twee regels | één regel |
+
+Kay koos "Step 1/4": het spiegelt "Stap 1/4" en blijft op elke breedte één regel.
+
+### Tests
+
+- `npm run verify` groen: 225 unittests, links (22 interne links in 3 pagina's), budget (19 controles).
+- e2e niet in de container gedraaid: de build en de specs zijn die van fase 13. De volledige e2e in beide projecten: CI op de pull request.

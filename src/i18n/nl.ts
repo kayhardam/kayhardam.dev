@@ -31,6 +31,14 @@ export const nl = {
     // the arrow as an SVG.
     button: "Naar Coachboard",
   },
+  // The offline page (Offline.astro), agreed with Kay (15 December 2026): two sentences, each in
+  // its two lines, as holding.statement. It also shows holding.button.
+  offline: {
+    statement: [
+      ["Even", "offline."],
+      ["Mailen kan", "gewoon."],
+    ],
+  },
   // The Werkbank (Kay, 4 December 2026): artboard "2 · Werkbank" of the design, the site as a
   // workshop of his projects. It also shows holding.statement, holding.product, holding.button,
   // work.heading, work.items, board.court and board.counter; the attack's title is in its share

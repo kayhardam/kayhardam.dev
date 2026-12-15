@@ -20,6 +20,13 @@ export const en: Text = {
     product: "I make Coachboard: a digital drawing board for when hands and feet aren’t enough.",
     button: "Go to Coachboard",
   },
+  // offline: agreed with Kay (15 December 2026).
+  offline: {
+    statement: [
+      ["Offline", "for now."],
+      ["Email still", "works."],
+    ],
+  },
   // werkbank: "Workshop" for "Werkplaats", agreed with Kay (5 December 2026).
   werkbank: {
     place: "Workshop",

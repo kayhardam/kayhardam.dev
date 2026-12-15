@@ -17,10 +17,11 @@
     // Serve dist/404.html, with status 404, for anything that doesn't exist.
     "not_found_handling": "404-page"
   },
-  // The production domain (phase 6). It lives here, not only in the dashboard:
-  // a deploy whose config lacks it removes it again. Workers Builds runs
-  // wrangler without a terminal, so the deploy after the merge takes the domain
-  // over from Worker kayhardam-dev (the placeholder) without asking.
+  // The production domain (phase 6). Every deploy attaches it, also after it was
+  // detached in the dashboard. Without this entry a deploy leaves the domain as
+  // it is, so taking the entry out doesn't detach it (AGENTS.md). Workers Builds
+  // runs wrangler without a terminal, so the deploy after the merge takes the
+  // domain over from Worker kayhardam-dev (the placeholder) without asking.
   // www redirects to it with a Redirect Rule in the dashboard: a Custom Domain
   // matches one exact hostname.
   "routes": [{ "pattern": "kayhardam.dev", "custom_domain": true }],
